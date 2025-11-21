@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Integrations - Home</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .home-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .home-content {
+            max-width: 1200px;
+            width: 100%;
+        }
+        .home-header {
+            text-align: center;
+            margin-bottom: 60px;
+            color: white;
+        }
+        .home-header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .home-header p {
+            font-size: 20px;
+            opacity: 0.9;
+        }
+        .integrations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+        .integration-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+        }
+        .integration-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+        .integration-card.coming-soon {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .integration-card.coming-soon:hover {
+            transform: none;
+        }
+        .integration-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        .integration-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .integration-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .integration-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .coming-soon-badge {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="home-container">
+        <div class="home-content">
+            <div class="home-header">
+                <h1>Social Integrations</h1>
+                <p>Manage your social media integrations from one place</p>
+            </div>
+            
+            <div class="integrations-grid">
+                <!-- WhatsApp Integration -->
+                <div class="integration-card" onclick="navigateTo('whatsapp')">
+                    <div class="integration-icon">💬</div>
+                    <div class="integration-title">WhatsApp</div>
+                    <div class="integration-description">
+                        Send and receive messages, manage conversations, and handle customer inquiries
+                    </div>
+                    <span class="integration-badge">Available</span>
+                </div>
+
+                <!-- LinkedIn Integration -->
+                <div class="integration-card" onclick="navigateTo('linkedin')">
+                    <div class="integration-icon">💼</div>
+                    <div class="integration-title">LinkedIn</div>
+                    <div class="integration-description">
+                        Find people, posts, and company pages. Manage your professional network
+                    </div>
+                    <span class="integration-badge">Available</span>
+                </div>
+
+                <!-- LINE Integration -->
+                <div class="integration-card" onclick="navigateTo('line')">
+                    <div class="integration-icon">💚</div>
+                    <div class="integration-title">LINE</div>
+                    <div class="integration-description">
+                        Send and receive messages, images, stickers, buttons, flex messages, and templates
+                    </div>
+                    <span class="integration-badge">Available</span>
+                </div>
+
+                <!-- Instagram Integration (Coming Soon) -->
+                <div class="integration-card coming-soon">
+                    <div class="integration-icon">📷</div>
+                    <div class="integration-title">Instagram</div>
+                    <div class="integration-description">
+                        Manage posts, stories, and engage with your audience
+                    </div>
+                    <span class="integration-badge coming-soon-badge">Coming Soon</span>
+                </div>
+
+                <!-- Reddit Integration (Coming Soon) -->
+                <div class="integration-card coming-soon">
+                    <div class="integration-icon">🤖</div>
+                    <div class="integration-title">Reddit</div>
+                    <div class="integration-description">
+                        Monitor discussions, manage posts, and engage with communities
+                    </div>
+                    <span class="integration-badge coming-soon-badge">Coming Soon</span>
+                </div>
+
+                <!-- Twitter Integration (Coming Soon) -->
+                <div class="integration-card coming-soon">
+                    <div class="integration-icon">🐦</div>
+                    <div class="integration-title">Twitter</div>
+                    <div class="integration-description">
+                        Tweet, retweet, and manage your Twitter presence
+                    </div>
+                    <span class="integration-badge coming-soon-badge">Coming Soon</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function navigateTo(integration) {
+            if (integration === 'whatsapp') {
+                window.location.href = 'whatsapp.html';
+            } else if (integration === 'linkedin') {
+                window.location.href = 'linkedin.html';
+            } else if (integration === 'line') {
+                window.location.href = 'line.html';
+            }
+        }
+    </script>
+</body>
+</html>
+

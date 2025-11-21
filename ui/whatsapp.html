@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Conversations - Real-Time</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <div class="header-content">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <a href="index.html" style="color: white; text-decoration: none; font-size: 18px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,0.2); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">← Home</a>
+                    <h1 class="header-title">💬 WhatsApp Conversations</h1>
+                </div>
+                <div class="header-controls">
+                    <button id="qrCodeBtn" class="btn btn-primary" aria-label="Scan My QR" title="Scan My QR">
+                        <span class="btn-icon">📱</span>
+                        <span class="btn-text">Scan My QR</span>
+                    </button>
+                    <button id="productsBtn" class="btn btn-primary" aria-label="Manage Products">
+                        <span class="btn-icon">📦</span>
+                        <span class="btn-text">Products</span>
+                    </button>
+                    <button id="inquiriesBtn" class="btn btn-primary" aria-label="Customer Inquiries">
+                        <span class="btn-icon">📋</span>
+                        <span class="btn-text">Inquiries</span>
+                    </button>
+                    <button id="newMessageBtn" class="btn btn-primary" aria-label="New Message">
+                        <span class="btn-icon">📤</span>
+                        <span class="btn-text">New Message</span>
+                    </button>
+                    <button id="clearBtn" class="btn btn-danger" aria-label="Clear All">
+                        <span class="btn-icon">🗑️</span>
+                        <span class="btn-text">Clear All</span>
+                    </button>
+                    <span class="status-indicator" id="status" aria-label="Connection Status">
+                        <span class="status-dot"></span>
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Conversations List -->
+            <aside class="conversations-panel">
+                <header class="panel-header">
+                    <h2 class="panel-title">Conversations</h2>
+                    <div class="search-container">
+                        <input 
+                            type="text" 
+                            id="conversationSearch" 
+                            class="search-input" 
+                            placeholder="Search conversations..." 
+                            aria-label="Search conversations"
+                        />
+                        <span class="search-icon">🔍</span>
+                    </div>
+                </header>
+                <div id="conversationsList" class="conversations-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <p>No conversations yet</p>
+                        <p class="empty-state-hint">Start a new conversation to begin</p>
+                    </div>
+                </div>
+                <div id="conversationsLoading" class="loading-state" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p>Loading conversations...</p>
+                </div>
+            </aside>
+
+            <!-- Messages Panel -->
+            <main class="messages-panel">
+                <section id="noSelection" class="no-selection-state">
+                    <div class="send-new-message-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Send a Message</h3>
+                        </div>
+                        <form class="message-form">
+                            <div class="form-group">
+                                <label for="defaultPhoneInput" class="form-label">Phone Number</label>
+                                <input 
+                                    type="text" 
+                                    id="defaultPhoneInput" 
+                                    class="form-input" 
+                                    value="+917418288117" 
+                                    placeholder="+917418288117" 
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label for="defaultMessageInput" class="form-label">Message</label>
+                                <div class="textarea-with-emoji">
+                                    <textarea 
+                                        id="defaultMessageInput" 
+                                        class="form-textarea" 
+                                        rows="3" 
+                                        placeholder="Type your message here..."
+                                    ></textarea>
+                                    <button 
+                                        type="button" 
+                                        class="emoji-picker-button emoji-picker-button-inline" 
+                                        onclick="toggleEmojiPickerForTextarea('defaultMessageInput')"
+                                        aria-label="Add emoji"
+                                    >
+                                        <span>😀</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" id="sendNewMessageBtn" class="btn btn-primary btn-block">
+                                    <span class="btn-icon">📤</span>
+                                    <span>Send Message</span>
+                                </button>
+                            </div>
+                            <p class="form-hint">Or select a conversation from the left to continue chatting</p>
+                        </form>
+                    </div>
+                </section>
+
+                <section id="messagesContainer" class="messages-container" style="display: none;">
+                    <header class="messages-header">
+                        <h2 id="currentPhoneNumber" class="conversation-title">+91XXXXXXXXXX</h2>
+                        <div class="conversation-actions">
+                            <button id="clearConversationBtn" class="btn btn-icon-only" title="Clear Conversation" aria-label="Clear Conversation">
+                                <span>🗑️</span>
+                            </button>
+                            <button id="deleteConversationBtn" class="btn btn-icon-only btn-danger" title="Delete Number" aria-label="Delete Number">
+                                <span>❌</span>
+                            </button>
+                        </div>
+                    </header>
+                    <div id="messagesList" class="messages-list"></div>
+                    <footer class="messages-input">
+                        <div class="input-group">
+                            <div class="file-upload-container">
+                                <input 
+                                    type="file" 
+                                    id="fileInput" 
+                                    class="file-upload-input" 
+                                    accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" 
+                                    aria-label="Upload file"
+                                />
+                                <button 
+                                    type="button" 
+                                    class="file-upload-button" 
+                                    onclick="document.getElementById('fileInput').click()"
+                                    aria-label="Attach file"
+                                >
+                                    <span>📎</span>
+                                </button>
+                            </div>
+                            <div class="emoji-picker-container">
+                                <button 
+                                    type="button" 
+                                    class="emoji-picker-button" 
+                                    id="emojiPickerBtn"
+                                    aria-label="Add emoji"
+                                    onclick="toggleEmojiPicker()"
+                                >
+                                    <span>😀</span>
+                                </button>
+                                <div id="emojiPicker" class="emoji-picker" style="display: none;">
+                                    <div class="emoji-picker-header">
+                                        <span class="emoji-picker-title">Emoji</span>
+                                        <button class="emoji-picker-close" onclick="toggleEmojiPicker()">×</button>
+                                    </div>
+                                    <div class="emoji-picker-content" id="emojiPickerContent">
+                                        <!-- Emojis will be inserted here by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="filePreview" class="file-preview" style="display: none;"></div>
+                            <input 
+                                type="text" 
+                                id="messageInput" 
+                                class="message-input-field" 
+                                placeholder="Type a message..." 
+                                aria-label="Message input"
+                            />
+                            <button id="sendBtn" class="btn btn-primary btn-send" aria-label="Send message">
+                                <span>Send</span>
+                            </button>
+                        </div>
+                    </footer>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- New Message Modal -->
+    <div id="newMessageModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 class="modal-title">Send New Message</h2>
+                <button class="modal-close" id="closeNewMessageModal" aria-label="Close modal">
+                    <span>&times;</span>
+                </button>
+            </header>
+                            <form id="newMessageForm" class="modal-form">
+                                <div class="form-group">
+                                    <label for="newMessagePhoneInput" class="form-label">Phone Number</label>
+                                    <input 
+                                        type="text" 
+                                        id="newMessagePhoneInput" 
+                                        class="form-input" 
+                                        value="+917418288117" 
+                                        placeholder="+917418288117" 
+                                        required 
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="newMessageTextInput" class="form-label">Message</label>
+                                    <div class="textarea-with-emoji">
+                                        <textarea 
+                                            id="newMessageTextInput" 
+                                            class="form-textarea" 
+                                            rows="4" 
+                                            placeholder="Enter your message..." 
+                                            required
+                                        ></textarea>
+                                        <button 
+                                            type="button" 
+                                            class="emoji-picker-button emoji-picker-button-inline" 
+                                            onclick="toggleEmojiPickerForTextarea('newMessageTextInput')"
+                                            aria-label="Add emoji"
+                                        >
+                                            <span>😀</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary btn-block">
+                                        <span class="btn-icon">📤</span>
+                                        <span>Send Message</span>
+                                    </button>
+                                </div>
+                            </form>
+        </div>
+    </div>
+
+    <!-- Products Modal -->
+    <div id="productsModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content products-modal-content">
+            <header class="modal-header">
+                <h2 class="modal-title">📦 Manage Products</h2>
+                <button class="modal-close" id="closeProductsModal" aria-label="Close modal">
+                    <span>&times;</span>
+                </button>
+            </header>
+            <div class="products-modal-body">
+                <div class="products-header">
+                    <button id="addProductBtn" class="btn btn-primary">
+                        <span class="btn-icon">➕</span>
+                        <span>Add Product</span>
+                    </button>
+                </div>
+                <div id="productsList" class="products-list">
+                    <div class="loading-state" id="productsLoading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading products...</p>
+                    </div>
+                    <div class="empty-state" id="productsEmpty" style="display: none;">
+                        <div class="empty-state-icon">📦</div>
+                        <p>No products yet</p>
+                        <p class="empty-state-hint">Click "Add Product" to create your first product</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productFormModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 class="modal-title" id="productFormTitle">Add Product</h2>
+                <button class="modal-close" id="closeProductFormModal" aria-label="Close modal">
+                    <span>&times;</span>
+                </button>
+            </header>
+            <form id="productForm" class="modal-form">
+                <div class="form-group">
+                    <label for="productName" class="form-label">Product Name *</label>
+                    <input 
+                        type="text" 
+                        id="productName" 
+                        class="form-input" 
+                        placeholder="Enter product name"
+                        required 
+                    />
+                </div>
+                <div class="form-group">
+                    <label for="productDescription" class="form-label">Description</label>
+                    <textarea 
+                        id="productDescription" 
+                        class="form-textarea" 
+                        rows="5" 
+                        placeholder="Enter product description..."
+                    ></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productDisplayOrder" class="form-label">Display Order</label>
+                    <input 
+                        type="number" 
+                        id="productDisplayOrder" 
+                        class="form-input" 
+                        placeholder="0"
+                        value="0"
+                        min="0"
+                    />
+                    <small class="form-hint">Lower numbers appear first in the list</small>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="cancelProductBtn" class="btn btn-secondary" style="margin-right: 12px;">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-icon">💾</span>
+                        <span id="productFormSubmitText">Save Product</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrCodeModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content qr-modal-content">
+            <header class="modal-header">
+                <h2 class="modal-title">Scan QR Code</h2>
+                <button class="modal-close" id="closeQrCodeModal" aria-label="Close modal">
+                    <span>&times;</span>
+                </button>
+            </header>
+            <div class="qr-modal-body">
+                <div class="qr-code-container">
+                    <img id="qrCodeImage" src="/ui/assets/qr-codes/qr-code.png" alt="QR Code" class="qr-code-image" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="image-modal">
+        <div class="image-modal-backdrop"></div>
+        <button class="image-modal-close" aria-label="Close image">
+            <span>&times;</span>
+        </button>
+        <div class="image-modal-content-wrapper">
+            <img id="imageModalContent" class="image-modal-content" src="" alt="Attachment" />
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner-large"></div>
+        <p class="loading-text">Processing...</p>
+    </div>
+
+    <script src="app.js?v=2.0"></script>
+</body>
+</html>
+

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LINE Conversations - Real-Time</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="line-styles.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        // Apply LINE theme class to body
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('line-theme');
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <div class="header-content">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <a href="index.html" style="color: white; text-decoration: none; font-size: 18px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,0.2); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">← Home</a>
+                    <h1 class="header-title">LINE Conversations</h1>
+                </div>
+                <div class="header-controls">
+                    <button id="newMessageBtn" class="btn btn-primary" aria-label="New Message">
+                        <span class="btn-icon">📤</span>
+                        <span class="btn-text">New Message</span>
+                    </button>
+                    <button id="sendImageBtn" class="btn btn-primary" aria-label="Send Image">
+                        <span class="btn-icon">🖼️</span>
+                        <span class="btn-text">Send Image</span>
+                    </button>
+                    <button id="sendButtonsBtn" class="btn btn-primary" aria-label="Send Buttons">
+                        <span class="btn-icon">🔘</span>
+                        <span class="btn-text">Send Buttons</span>
+                    </button>
+                    <button id="clearBtn" class="btn btn-danger" aria-label="Clear All">
+                        <span class="btn-icon">🗑️</span>
+                        <span class="btn-text">Clear All</span>
+                    </button>
+                    <span class="status-indicator" id="status" aria-label="Connection Status">
+                        <span class="status-dot"></span>
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Conversations List -->
+            <aside class="conversations-panel">
+                <header class="panel-header">
+                    <h2 class="panel-title">Conversations</h2>
+                    <div class="search-container">
+                        <input 
+                            type="text" 
+                            id="conversationSearch" 
+                            class="search-input" 
+                            placeholder="Search conversations..." 
+                            aria-label="Search conversations"
+                        />
+                        <span class="search-icon">🔍</span>
+                    </div>
+                </header>
+                <div id="conversationsList" class="conversations-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <p>No conversations yet</p>
+                        <p class="empty-state-hint">Start a new conversation to begin</p>
+                    </div>
+                </div>
+                <div id="conversationsLoading" class="loading-state" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p>Loading conversations...</p>
+                </div>
+            </aside>
+
+            <!-- Messages Panel -->
+            <main class="messages-panel">
+                <section id="noSelection" class="no-selection-state">
+                    <div class="send-new-message-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Send a LINE Message</h3>
+                        </div>
+                        <form class="message-form" id="defaultMessageForm">
+                            <div class="form-group">
+                                <label for="defaultUserIdInput" class="form-label">LINE User ID or Phone Number</label>
+                                <input 
+                                    type="text" 
+                                    id="defaultUserIdInput" 
+                                    class="form-input" 
+                                    placeholder="U1234567890abcdef1234567890abcdef or 7418288117" 
+                                />
+                                <small class="form-hint">Enter LINE User ID (starts with U) or phone number (e.g., 7418288117)</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="defaultMessageInput" class="form-label">Message</label>
+                                <div class="textarea-with-emoji">
+                                    <textarea 
+                                        id="defaultMessageInput" 
+                                        class="form-textarea" 
+                                        rows="3" 
+                                        placeholder="Type your message here..."
+                                    ></textarea>
+                                    <button 
+                                        type="button" 
+                                        class="emoji-picker-button emoji-picker-button-inline" 
+                                        onclick="toggleEmojiPickerForTextarea('defaultMessageInput')"
+                                        aria-label="Add emoji"
+                                    >
+                                        <span>😀</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" id="sendNewMessageBtn" class="btn btn-primary btn-block">
+                                    <span class="btn-icon">📤</span>
+                                    <span>Send Message</span>
+                                </button>
+                            </div>
+                            <p class="form-hint">Or select a conversation from the left to continue chatting</p>
+                        </form>
+                    </div>
+                </section>
+
+                <section id="messagesContainer" class="messages-container" style="display: none;">
+                    <header class="messages-header">
+                        <h2 id="currentUserId" class="conversation-title">LINE User</h2>
+                        <div class="conversation-actions">
+                            <button id="clearConversationBtn" class="btn btn-icon-only" title="Clear Conversation" aria-label="Clear Conversation">
+                                <span>🗑️</span>
+                            </button>
+                            <button id="deleteConversationBtn" class="btn btn-icon-only btn-danger" title="Delete Conversation" aria-label="Delete Conversation">
+                                <span>❌</span>
+                            </button>
+                        </div>
+                    </header>
+                    <div id="messagesList" class="messages-list"></div>
+                    <footer class="messages-input">
+                        <div class="input-group">
+                            <div class="file-upload-container">
+                                <input 
+                                    type="file" 
+                                    id="fileInput" 
+                                    class="file-upload-input" 
+                                    accept="image/*" 
+                                    aria-label="Upload image"
+                                />
+                                <button 
+                                    type="button" 
+                                    class="file-upload-button" 
+                                    onclick="document.getElementById('fileInput').click()"
+                                    aria-label="Attach image"
+                                >
+                                    <span>📎</span>
+                                </button>
+                            </div>
+                            <div class="emoji-picker-container">
+                                <button 
+                                    type="button" 
+                                    class="emoji-picker-button" 
+                                    id="emojiPickerBtn"
+                                    aria-label="Add emoji"
+                                    onclick="toggleEmojiPicker()"
+                                >
+                                    <span>😀</span>
+                                </button>
+                                <div id="emojiPicker" class="emoji-picker" style="display: none;">
+                                    <div class="emoji-picker-header">
+                                        <span class="emoji-picker-title">Emoji</span>
+                                        <button class="emoji-picker-close" onclick="toggleEmojiPicker()">×</button>
+                                    </div>
+                                    <div class="emoji-picker-content" id="emojiPickerContent">
+                                        <!-- Emojis will be inserted here by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="filePreview" class="file-preview" style="display: none;"></div>
+                            <input 
+                                type="text" 
+                                id="messageInput" 
+                                class="message-input-field" 
+                                placeholder="Type a message..." 
+                                aria-label="Message input"
+                            />
+                            <button id="sendBtn" class="btn btn-primary btn-send" aria-label="Send message">
+                                <span>Send</span>
+                            </button>
+                        </div>
+                    </footer>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- New Message Modal -->
+    <div id="newMessageModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 class="modal-title">Send New LINE Message</h2>
+                <button class="modal-close" id="closeNewMessageModal" aria-label="Close modal">
+                    <span>&times;</span>
+                </button>
+            </header>
+            <form id="newMessageForm" class="modal-form">
+                <div class="form-group">
+                    <label for="newMessageUserIdInput" class="form-label">LINE User ID or Phone Number</label>
+                    <input 
+                        type="text" 
+                        id="newMessageUserIdInput" 
+                        class="form-input" 
+                        placeholder="U1234567890abcdef1234567890abcdef or 7418288117" 
+                        required 
+                    />
+                    <small class="form-hint">Enter LINE User ID (starts with U) or phone number (e.g., 7418288117)</small>
+                </div>
+                <div class="form-group">
+                    <label for="newMessageTextInput" class="form-label">Message</label>
+                    <div class="textarea-with-emoji">
+                        <textarea 
+                            id="newMessageTextInput" 
+                            class="form-textarea" 
+                            rows="4" 
+                            placeholder="Enter your message..."
+                            required
+                        ></textarea>
+                        <button 
+                            type="button" 
+                            class="emoji-picker-button emoji-picker-button-inline" 
+                            onclick="toggleEmojiPickerForTextarea('newMessageTextInput')"
+                            aria-label="Add emoji"
+                        >
+                            <span>😀</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span class="btn-icon">📤</span>
+                        <span>Send Message</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Send Image Modal -->
+    <div id="sendImageModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 class="modal-title">Send LINE Image</h2>
+                <button class="modal-close" id="closeSendImageModal" aria-label="Close modal">
+                    <span>&times;</span>
+                </button>
+            </header>
+            <form id="sendImageForm" class="modal-form">
+                <div class="form-group">
+                    <label for="imageUserIdInput" class="form-label">LINE User ID or Phone Number</label>
+                    <input 
+                        type="text" 
+                        id="imageUserIdInput" 
+                        class="form-input" 
+                        placeholder="U1234567890abcdef1234567890abcdef or 7418288117" 
+                        required 
+                    />
+                    <small class="form-hint">Enter LINE User ID (starts with U) or phone number (e.g., 7418288117)</small>
+                </div>
+                <div class="form-group">
+                    <label for="imageUrlInput" class="form-label">Image URL (HTTPS)</label>
+                    <input 
+                        type="url" 
+                        id="imageUrlInput" 
+                        class="form-input" 
+                        placeholder="https://example.com/image.jpg" 
+                        required 
+                    />
+                    <small class="form-hint">Image must be accessible via HTTPS</small>
+                </div>
+                <div class="form-group">
+                    <label for="previewUrlInput" class="form-label">Preview URL (Optional)</label>
+                    <input 
+                        type="url" 
+                        id="previewUrlInput" 
+                        class="form-input" 
+                        placeholder="https://example.com/preview.jpg" 
+                    />
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span class="btn-icon">🖼️</span>
+                        <span>Send Image</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Send Buttons Modal -->
+    <div id="sendButtonsModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 class="modal-title">Send LINE Buttons</h2>
+                <button class="modal-close" id="closeSendButtonsModal" aria-label="Close modal">
+                    <span>&times;</span>
+                </button>
+            </header>
+            <form id="sendButtonsForm" class="modal-form">
+                <div class="form-group">
+                    <label for="buttonsUserIdInput" class="form-label">LINE User ID or Phone Number</label>
+                    <input 
+                        type="text" 
+                        id="buttonsUserIdInput" 
+                        class="form-input" 
+                        placeholder="U1234567890abcdef1234567890abcdef or 7418288117" 
+                        required 
+                    />
+                    <small class="form-hint">Enter LINE User ID (starts with U) or phone number (e.g., 7418288117)</small>
+                </div>
+                <div class="form-group">
+                    <label for="buttonsMessageInput" class="form-label">Message Text (Max 160 chars)</label>
+                    <textarea 
+                        id="buttonsMessageInput" 
+                        class="form-textarea" 
+                        rows="3" 
+                        placeholder="Enter message text..."
+                        maxlength="160"
+                        required
+                    ></textarea>
+                    <small class="form-hint"><span id="buttonsCharCount">0</span>/160 characters</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Buttons (Max 4)</label>
+                    <div id="buttonsList" class="buttons-list"></div>
+                    <button type="button" id="addButtonBtn" class="btn btn-secondary" style="margin-top: 8px;">
+                        <span class="btn-icon">➕</span>
+                        <span>Add Button</span>
+                    </button>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span class="btn-icon">🔘</span>
+                        <span>Send Buttons</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="image-modal">
+        <div class="image-modal-backdrop"></div>
+        <button class="image-modal-close" aria-label="Close image">
+            <span>&times;</span>
+        </button>
+        <div class="image-modal-content-wrapper">
+            <img id="imageModalContent" class="image-modal-content" src="" alt="Attachment" />
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner-large"></div>
+        <p class="loading-text">Processing...</p>
+    </div>
+
+    <script src="line-app.js"></script>
+</body>
+</html>

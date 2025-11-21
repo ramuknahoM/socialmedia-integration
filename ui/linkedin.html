@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Integration</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .linkedin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+        .linkedin-header {
+            background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+            color: white;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .linkedin-header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            margin: 0;
+        }
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .linkedin-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .auth-section, .profile-section {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .auth-section h2, .profile-section h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        .auth-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--danger-color);
+        }
+        .status-indicator.connected {
+            background: var(--success-color);
+        }
+        .profile-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .profile-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .profile-headline {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .feed-section {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .feed-section h2 {
+            font-size: 20px;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .feed-item {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+        .feed-item-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .feed-item-author {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .feed-item-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .feed-item-content {
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        .feed-item-actions {
+            display: flex;
+            gap: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+        .feed-action {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .feed-action:hover {
+            color: #0077b5;
+        }
+        .find-section {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .find-section h2 {
+            font-size: 20px;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+        .find-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .find-tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            margin-bottom: -2px;
+        }
+        .find-tab.active {
+            color: #0077b5;
+            border-bottom-color: #0077b5;
+        }
+        .find-tab:hover {
+            color: var(--text-primary);
+        }
+        .find-content {
+            display: none;
+        }
+        .find-content.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            border-color: #0077b5;
+            box-shadow: 0 0 0 3px rgba(0, 119, 181, 0.1);
+        }
+        .results-container {
+            margin-top: 24px;
+        }
+        .result-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .result-item h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        .result-item p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        .loading-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        .refresh-btn {
+            background: #0077b5;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+        .refresh-btn:hover {
+            background: #005885;
+        }
+        /* Filter Section Styles (MeetAlfred style) */
+        .filter-section {
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: white;
+        }
+
+        .filter-header {
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .filter-header:hover {
+            background: #f5f5f5;
+        }
+
+        .filter-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .filter-arrow {
+            color: #666;
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .filter-content {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-color);
+            background: #fafafa;
+        }
+
+        /* Toggle Switch Styles */
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            appearance: none;
+            background: #ccc;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch:checked {
+            background: #0077b5;
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch:checked::before {
+            transform: translateX(20px);
+        }
+
+        /* Slider Styles */
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0077b5;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0077b5;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Checkbox styling */
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #0077b5;
+        }
+
+        @media (max-width: 1024px) {
+            .linkedin-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="linkedin-container">
+        <div class="linkedin-header">
+            <h1>LinkedIn Integration</h1>
+            <a href="index.html" class="back-button">← Back to Home</a>
+        </div>
+        
+        <div class="linkedin-content">
+            <!-- Left Panel: Auth & Profile -->
+            <div class="left-panel">
+                <!-- Authentication Section -->
+                <div class="auth-section">
+                    <h2>Authentication</h2>
+                    <div class="auth-status">
+                        <div class="status-indicator" id="authStatus"></div>
+                        <span id="authStatusText">Not Connected</span>
+                    </div>
+                    <button id="connectBtn" class="btn btn-primary">Connect LinkedIn Account</button>
+                    <button id="disconnectBtn" class="btn btn-danger" style="display: none; margin-left: 12px;">Disconnect</button>
+                    <div id="linkedinUserId" style="margin-top: 12px; font-size: 12px; color: var(--text-muted);"></div>
+                </div>
+
+                <!-- Profile Section (shown when connected) -->
+                <div class="profile-section" id="profileSection" style="display: none;">
+                    <h2>Your Profile</h2>
+                    <div class="profile-card">
+                        <div class="profile-name" id="profileName">Loading...</div>
+                        <div class="profile-headline" id="profileHeadline"></div>
+                    </div>
+                </div>
+
+                <!-- Find Section -->
+                <div class="find-section" id="findSection" style="display: none;">
+                    <h2>Search</h2>
+                    <div class="find-tabs">
+                        <button class="find-tab active" onclick="switchTab('people')">People</button>
+                        <button class="find-tab" onclick="switchTab('pages')">Pages</button>
+                    </div>
+
+                    <!-- Find People - MeetAlfred Style -->
+                    <div id="findPeople" class="find-content active">
+                        <form id="linkedinSearchForm" onsubmit="handleLinkedInSearch(event); return false;">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Who would you like to find? (eg. Job title, company name, etc.)
+                                    <span style="color: #666; font-weight: normal; margin-left: 4px; cursor: help;" title="Enter keywords to search for people">ℹ️</span>
+                                </label>
+                                <input type="text" id="peopleKeywords" class="form-input" name="keywords" 
+                                    placeholder="eg. project manager OR manager OR senior project manager" required>
+                            </div>
+
+                            <!-- Connections Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('connections')">
+                                    <span class="filter-title">Connections</span>
+                                    <span class="filter-arrow" id="connections-arrow">▼</span>
+                                </div>
+                                <div class="filter-content" id="connections-content">
+                                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <input type="checkbox" name="connection1st" value="1st">
+                                        <span>1st degree</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <input type="checkbox" name="connection2nd" value="2nd">
+                                        <span>2nd degree</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="checkbox" name="connection3rd" value="3rd">
+                                        <span>3rd degree</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Industries Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('industries')">
+                                    <span class="filter-title">Industries</span>
+                                    <span class="filter-arrow" id="industries-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="industries-content" style="display: none;">
+                                    <input type="text" class="form-input" id="industrySearchInput" 
+                                        placeholder="Search industry" 
+                                        onkeyup="filterIndustries(this.value)"
+                                        style="margin-bottom: 8px;">
+                                    <div id="industry-list" style="max-height: 200px; overflow-y: auto; margin-top: 8px;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Current Companies Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('currentCompanies')">
+                                    <span class="filter-title">Current companies</span>
+                                    <span class="filter-arrow" id="currentCompanies-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="currentCompanies-content" style="display: none;">
+                                    <input type="text" class="form-input" name="currentCompanies" placeholder="e.g., Microsoft OR Google">
+                                    <small style="color: #666; margin-top: 4px; display: block;">Separate multiple companies with OR</small>
+                                </div>
+                            </div>
+
+                            <!-- Locations Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('locations')">
+                                    <span class="filter-title">Locations</span>
+                                    <span class="filter-arrow" id="locations-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="locations-content" style="display: none;">
+                                    <input type="text" class="form-input" name="locations" placeholder="e.g., San Francisco OR New York">
+                                    <small style="color: #666; margin-top: 4px; display: block;">Separate multiple locations with OR</small>
+                                </div>
+                            </div>
+
+                            <!-- Maximum Leads Slider -->
+                            <div class="form-group" style="margin-top: 24px;">
+                                <label class="form-label">Maximum amount of leads:</label>
+                                <input type="text" class="form-input" id="maxLeadsDisplay" value="1000 contacts" readonly style="margin-bottom: 8px;">
+                                <input type="range" class="slider" id="maxLeadsSlider" name="limit" 
+                                    min="1" max="1000" value="1000" step="1" 
+                                    oninput="updateMaxLeads(this.value)">
+                                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-top: 4px;">
+                                    <span>1</span>
+                                    <span>500</span>
+                                    <span>1,000</span>
+                                </div>
+                            </div>
+
+                            <!-- More Options -->
+                            <div class="form-group" style="margin-top: 24px;">
+                                <label class="form-label" style="margin-bottom: 12px;">More options:</label>
+                                <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                    <input type="checkbox" name="excludeNoPhoto" class="toggle-switch">
+                                    <span>Exclude profiles without photos.</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" name="excludeFirstDegree" class="toggle-switch">
+                                    <span>Exclude 1st degree connections.</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">Search People</button>
+                        </form>
+                        <div id="peopleResults" class="results-container"></div>
+                    </div>
+
+                    <!-- Find Pages -->
+                    <div id="findPages" class="find-content">
+                        <div class="form-group">
+                            <label class="form-label">Search Company Pages</label>
+                            <input type="text" id="pagesKeywords" class="form-input" placeholder="e.g., Microsoft">
+                        </div>
+                        <button class="btn btn-primary" onclick="findPages()">Search Pages</button>
+                        <div id="pagesResults" class="results-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Feed -->
+            <div class="right-panel">
+                <div class="feed-section" id="feedSection" style="display: none;">
+                    <h2>
+                        <span>Your Feed</span>
+                        <button class="refresh-btn" onclick="loadFeed()">Refresh</button>
+                    </h2>
+                    <div id="feedContainer">
+                        <div class="loading-state">Loading your feed...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+        let linkedinUserId = null;
+        let userProfile = null;
+
+        // Check authentication status on load
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAuthStatus();
+            // Check for OAuth callback in URL
+            checkOAuthCallback();
+            // Populate industries when search section is shown
+            setTimeout(() => {
+                if (document.getElementById('findSection').style.display !== 'none') {
+                    populateIndustries();
+                }
+            }, 500);
+        });
+
+        function checkOAuthCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            const state = urlParams.get('state');
+            const linkedinUserIdParam = urlParams.get('linkedin_user_id');
+            const success = urlParams.get('success');
+            const error = urlParams.get('error');
+            
+            // Check for error first
+            if (error) {
+                const errorMsg = decodeURIComponent(error);
+                const details = urlParams.get('details');
+                let fullErrorMsg = `Authentication failed: ${errorMsg}`;
+                if (details) {
+                    fullErrorMsg += `\n\n${decodeURIComponent(details)}`;
+                }
+                
+                // Show detailed error with troubleshooting tips
+                if (errorMsg.includes('missing_code')) {
+                    fullErrorMsg += '\n\nTroubleshooting:\n';
+                    fullErrorMsg += '1. Check that the redirect URI in your LinkedIn app matches exactly:\n';
+                    fullErrorMsg += '   http://localhost:3000/linkedin/oauth/callback\n';
+                    fullErrorMsg += '2. Make sure there are no trailing slashes or extra characters\n';
+                    fullErrorMsg += '3. Verify your app has "Sign In with LinkedIn using OpenID Connect" product enabled\n';
+                    fullErrorMsg += '4. Check the server console logs for more details';
+                }
+                
+                alert(fullErrorMsg);
+                // Clean URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+                return;
+            }
+            
+            // If callback has linkedin_user_id, tokens are already saved in database
+            if (linkedinUserIdParam && success === 'true') {
+                console.log('[LinkedIn UI] OAuth callback successful, user ID:', linkedinUserIdParam);
+                linkedinUserId = linkedinUserIdParam;
+                localStorage.setItem('linkedinUserId', linkedinUserId);
+                updateAuthUI(true);
+                // Auto-load profile and feed
+                loadProfile();
+                loadFeed();
+                // Clean URL - remove OAuth parameters
+                window.history.replaceState({}, document.title, window.location.pathname);
+            } else if (code) {
+                // If we have code but no user ID yet, the backend will handle it via redirect
+                // This should not happen as backend redirects with user ID, but handle it just in case
+                console.log('[LinkedIn UI] Waiting for backend to process OAuth callback...');
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.find-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.find-tab').forEach(tabBtn => {
+                tabBtn.classList.remove('active');
+            });
+
+            document.getElementById(`find${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        async function checkAuthStatus() {
+            const storedUserId = localStorage.getItem('linkedinUserId');
+            if (storedUserId) {
+                linkedinUserId = storedUserId;
+                updateAuthUI(true);
+                // Auto-load profile and feed
+                await loadProfile();
+                await loadFeed();
+            } else {
+                updateAuthUI(false);
+            }
+        }
+
+        function updateAuthUI(isConnected) {
+            const statusIndicator = document.getElementById('authStatus');
+            const statusText = document.getElementById('authStatusText');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            const userIdDiv = document.getElementById('linkedinUserId');
+            const profileSection = document.getElementById('profileSection');
+            const feedSection = document.getElementById('feedSection');
+            const findSection = document.getElementById('findSection');
+
+            if (isConnected) {
+                statusIndicator.classList.add('connected');
+                statusText.textContent = 'Connected';
+                connectBtn.style.display = 'none';
+                disconnectBtn.style.display = 'inline-block';
+                userIdDiv.textContent = `LinkedIn User ID: ${linkedinUserId}`;
+                profileSection.style.display = 'block';
+                feedSection.style.display = 'block';
+                findSection.style.display = 'block';
+                // Populate industries when section becomes visible
+                setTimeout(() => populateIndustries(), 100);
+            } else {
+                statusIndicator.classList.remove('connected');
+                statusText.textContent = 'Not Connected';
+                connectBtn.style.display = 'inline-block';
+                disconnectBtn.style.display = 'none';
+                userIdDiv.textContent = '';
+                profileSection.style.display = 'none';
+                feedSection.style.display = 'none';
+                findSection.style.display = 'none';
+            }
+        }
+
+        async function loadProfile() {
+            if (!linkedinUserId) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/linkedin/profile/${linkedinUserId}`);
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    userProfile = data.data;
+                    document.getElementById('profileName').textContent = 
+                        `${data.data.firstName || ''} ${data.data.lastName || ''}`.trim() || 'LinkedIn User';
+                    document.getElementById('profileHeadline').textContent = data.data.headline || 'No headline available';
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                document.getElementById('profileName').textContent = 'Error loading profile';
+            }
+        }
+
+        async function loadFeed() {
+            if (!linkedinUserId) return;
+
+            const feedContainer = document.getElementById('feedContainer');
+            feedContainer.innerHTML = '<div class="loading-state">Loading your feed...</div>';
+
+            try {
+                // Load feed (feedOnly = true)
+                const params = new URLSearchParams({
+                    linkedinUserId,
+                    feedOnly: 'true',
+                    limit: '20'
+                });
+
+                const response = await fetch(`${API_BASE}/linkedin/find/posts?${params}`);
+                const data = await response.json();
+
+                if (data.success && data.data.posts && data.data.posts.length > 0) {
+                    feedContainer.innerHTML = data.data.posts.map((post, index) => {
+                        const postContent = post.text || post.content || JSON.stringify(post).substring(0, 300);
+                        const author = post.author || post.actor || 'Unknown';
+                        const timestamp = post.created || post.timestamp || new Date().toISOString();
+                        
+                        return `
+                            <div class="feed-item">
+                                <div class="feed-item-header">
+                                    <div>
+                                        <div class="feed-item-author">${author}</div>
+                                        <div class="feed-item-time">${formatTime(timestamp)}</div>
+                                    </div>
+                                </div>
+                                <div class="feed-item-content">${escapeHtml(postContent)}</div>
+                                <div class="feed-item-actions">
+                                    <div class="feed-action">👍 Like</div>
+                                    <div class="feed-action">💬 Comment</div>
+                                    <div class="feed-action">🔄 Share</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    feedContainer.innerHTML = '<div class="empty-state">No posts in your feed yet. Try searching for posts or check back later.</div>';
+                }
+            } catch (error) {
+                console.error('Error loading feed:', error);
+                feedContainer.innerHTML = '<div class="empty-state">Error loading feed. Please try refreshing.</div>';
+            }
+        }
+
+        function formatTime(timestamp) {
+            try {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diff = now - date;
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+
+                if (minutes < 1) return 'Just now';
+                if (minutes < 60) return `${minutes}m ago`;
+                if (hours < 24) return `${hours}h ago`;
+                if (days < 7) return `${days}d ago`;
+                return date.toLocaleDateString();
+            } catch {
+                return 'Recently';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('connectBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_BASE}/linkedin/oauth/authorize`);
+                const data = await response.json();
+                
+                // Redirect to LinkedIn OAuth
+                window.location.href = data.authorizationUrl;
+            } catch (error) {
+                console.error('Error initiating OAuth:', error);
+                alert('Failed to connect LinkedIn. Please check console for details.');
+            }
+        });
+
+        document.getElementById('disconnectBtn').addEventListener('click', async () => {
+            if (!linkedinUserId) return;
+            
+            if (!confirm('Are you sure you want to disconnect your LinkedIn account?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/linkedin/oauth/logout/${linkedinUserId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    localStorage.removeItem('linkedinUserId');
+                    linkedinUserId = null;
+                    userProfile = null;
+                    updateAuthUI(false);
+                    alert('Disconnected successfully');
+                }
+            } catch (error) {
+                console.error('Error disconnecting:', error);
+                alert('Error disconnecting. Please try again.');
+            }
+        });
+
+        function toggleFilter(filterId) {
+            const content = document.getElementById(`${filterId}-content`);
+            const arrow = document.getElementById(`${filterId}-arrow`);
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                arrow.textContent = '▼';
+            } else {
+                content.style.display = 'none';
+                arrow.textContent = '▶';
+            }
+        }
+
+        function updateMaxLeads(value) {
+            const display = document.getElementById('maxLeadsDisplay');
+            if (display) {
+                display.value = `${value} contact${value !== '1' ? 's' : ''}`;
+            }
+        }
+
+        // Industries list
+        const allIndustries = [
+            'Technology', 'Software', 'Internet', 'Computer Software', 'Information Technology & Services',
+            'Financial Services', 'Banking', 'Insurance', 'Investment Banking', 'Venture Capital',
+            'Healthcare', 'Hospital & Health Care', 'Medical Practice', 'Pharmaceuticals', 'Biotechnology',
+            'Education', 'Higher Education', 'E-Learning', 'Primary/Secondary Education',
+            'Consulting', 'Management Consulting', 'Business Consulting', 'IT Services',
+            'Manufacturing', 'Automotive', 'Industrial Automation', 'Mechanical or Industrial Engineering',
+            'Retail', 'Consumer Goods', 'Fashion & Apparel', 'Food & Beverages',
+            'Real Estate', 'Construction', 'Architecture & Planning', 'Civil Engineering',
+            'Media Production', 'Marketing & Advertising', 'Public Relations', 'Publishing',
+            'Telecommunications', 'Wireless', 'Telecommunications Equipment',
+            'Energy', 'Oil & Energy', 'Renewables & Environment', 'Utilities',
+            'Transportation', 'Logistics & Supply Chain', 'Airlines/Aviation', 'Maritime',
+            'Legal', 'Law Practice', 'Legal Services',
+            'Accounting', 'Accounting Services', 'Audit Services',
+            'Non-Profit', 'Non-Profit Organization Management', 'Fund-Raising',
+            'Government', 'Government Administration', 'Public Policy',
+            'Entertainment', 'Music', 'Motion Pictures & Film',
+            'Sports', 'Recreational Facilities & Services',
+            'Hospitality', 'Hotels', 'Restaurants',
+            'Agriculture', 'Farming', 'Food Production',
+            'Mining & Metals', 'Chemicals', 'Aerospace', 'Defense & Space'
+        ];
+
+        function populateIndustries() {
+            const industryList = document.getElementById('industry-list');
+            if (industryList) {
+                industryList.innerHTML = allIndustries.map(industry => `
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer;">
+                        <input type="checkbox" name="industries" value="${industry}" style="cursor: pointer;">
+                        <span>${industry}</span>
+                    </label>
+                `).join('');
+            }
+        }
+
+        function filterIndustries(searchTerm) {
+            const industryList = document.getElementById('industry-list');
+            if (!industryList) return;
+            
+            const filtered = allIndustries.filter(industry => 
+                industry.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            industryList.innerHTML = filtered.map(industry => `
+                <label style="display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer;">
+                    <input type="checkbox" name="industries" value="${industry}" style="cursor: pointer;">
+                    <span>${industry}</span>
+                </label>
+            `).join('');
+        }
+
+        async function handleLinkedInSearch(e) {
+            e.preventDefault();
+            if (!linkedinUserId) {
+                alert('Please connect your LinkedIn account first');
+                return;
+            }
+
+            const formData = new FormData(e.target);
+            const resultsDiv = document.getElementById('peopleResults');
+            resultsDiv.innerHTML = '<div class="loading-state">Searching...</div>';
+
+            // Collect connection filters
+            const connections = [];
+            if (formData.get('connection1st')) connections.push('1st');
+            if (formData.get('connection2nd')) connections.push('2nd');
+            if (formData.get('connection3rd')) connections.push('3rd');
+
+            // Collect current companies
+            const currentCompanies = formData.get('currentCompanies');
+            const currentCompaniesList = currentCompanies ? currentCompanies.split(' OR ').map(c => c.trim()) : undefined;
+
+            // Collect locations
+            const locations = formData.get('locations');
+            const locationsList = locations ? locations.split(' OR ').map(l => l.trim()) : undefined;
+
+            // Collect industries
+            const industries = formData.getAll('industries');
+            const industryValue = industries.length > 0 ? industries.join(' OR ') : undefined;
+
+            const data = {
+                linkedinUserId,
+                keywords: formData.get('keywords'),
+                connections: connections.length > 0 ? connections : undefined,
+                currentCompanies: currentCompaniesList,
+                locations: locationsList,
+                industry: industryValue,
+                excludeNoPhoto: formData.get('excludeNoPhoto') === 'on',
+                excludeFirstDegree: formData.get('excludeFirstDegree') === 'on',
+                limit: parseInt(formData.get('limit')) || 1000,
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/linkedin/audience/linkedin-search`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                });
+
+                const result = await response.json();
+
+                if (result.success && result.data && result.data.leads && result.data.leads.length > 0) {
+                    resultsDiv.innerHTML = `
+                        <div style="margin-top: 16px; padding: 12px; background: #e3f2fd; border-radius: 4px; margin-bottom: 16px;">
+                            Found ${result.data.leads.length} leads
+                        </div>
+                        ${result.data.leads.map(lead => `
+                            <div class="result-item">
+                                <h3>${lead.firstName || ''} ${lead.lastName || ''}</h3>
+                                <p>${lead.headline || lead.title || 'No headline'}</p>
+                                ${lead.company ? `<p style="font-size: 12px; color: #666;">${lead.company}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<div class="empty-state">No people found. Try adjusting your search criteria.</div>';
+                }
+            } catch (error) {
+                console.error('Error searching people:', error);
+                resultsDiv.innerHTML = '<div class="empty-state">Error searching. Please try again.</div>';
+            }
+        }
+
+        async function findPeople() {
+            // Legacy function - now handled by handleLinkedInSearch
+            const form = document.getElementById('linkedinSearchForm');
+            if (form) {
+                form.requestSubmit();
+            }
+        }
+
+        async function findPages() {
+            if (!linkedinUserId) {
+                alert('Please connect your LinkedIn account first');
+                return;
+            }
+
+            const keywords = document.getElementById('pagesKeywords').value;
+            const resultsDiv = document.getElementById('pagesResults');
+
+            resultsDiv.innerHTML = '<div class="loading-state">Searching...</div>';
+
+            try {
+                const params = new URLSearchParams({
+                    linkedinUserId,
+                    keywords: keywords || '',
+                    limit: '10'
+                });
+
+                const response = await fetch(`${API_BASE}/linkedin/find/pages?${params}`);
+                const data = await response.json();
+
+                if (data.success && data.data.pages && data.data.pages.length > 0) {
+                    resultsDiv.innerHTML = data.data.pages.map(page => `
+                        <div class="result-item">
+                            <h3>${page.name || 'Company Page'}</h3>
+                            <p>${JSON.stringify(page).substring(0, 200)}...</p>
+                        </div>
+                    `).join('');
+                } else {
+                    resultsDiv.innerHTML = '<div class="empty-state">No pages found</div>';
+                }
+            } catch (error) {
+                console.error('Error finding pages:', error);
+                resultsDiv.innerHTML = '<div class="empty-state">Error searching. Please try again.</div>';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Audience Builder - MeetAlfred Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0077b5;
+        }
+
+        .nav {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .nav a:hover {
+            background: #f0f0f0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: #0077b5;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary:hover {
+            background: #005885;
+        }
+
+        .progress-bar {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 16px 24px;
+        }
+
+        .progress-steps {
+            display: flex;
+            gap: 32px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .step.active {
+            background: #e3f2fd;
+            color: #0077b5;
+        }
+
+        .step.inactive {
+            color: #999;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .page-subtitle {
+            color: #666;
+            margin-bottom: 32px;
+            font-size: 16px;
+        }
+
+        .audience-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .audience-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .audience-card:hover {
+            border-color: #0077b5;
+            box-shadow: 0 4px 12px rgba(0, 119, 181, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .card-content {
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .card-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .card-arrow {
+            color: #0077b5;
+            font-size: 20px;
+            align-self: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 0;
+            max-width: 900px;
+            width: 90%;
+            max-height: 85vh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-body-wrapper {
+            padding: 32px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header.hidden {
+            display: none;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 4px 8px;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #0077b5;
+        }
+
+        .btn-submit {
+            background: #0077b5;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover {
+            background: #005885;
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .results {
+            display: none;
+            margin-top: 24px;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .result-summary {
+            background: #f0f7ff;
+            padding: 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        .result-summary h3 {
+            color: #0077b5;
+            margin-bottom: 8px;
+        }
+
+        .leads-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .lead-item {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lead-info {
+            flex: 1;
+        }
+
+        .lead-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .lead-details {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 16px;
+        }
+
+        /* Filter Section Styles (MeetAlfred style) */
+        .filter-section {
+            margin-bottom: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            background: white;
+        }
+
+        .filter-header {
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .filter-header:hover {
+            background: #f5f5f5;
+        }
+
+        .filter-title {
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .filter-arrow {
+            color: #666;
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .filter-content {
+            padding: 12px 16px;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+        }
+
+        /* Toggle Switch Styles */
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            appearance: none;
+            background: #ccc;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch:checked {
+            background: #0077b5;
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch:checked::before {
+            transform: translateX(20px);
+        }
+
+        /* Slider Styles */
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0077b5;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0077b5;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* LinkedIn Logo in Modal */
+        .modal-linkedin-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .modal-linkedin-icon {
+            width: 32px;
+            height: 32px;
+            background: #0077b5;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .continue-button-container {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 16px 0;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-continue {
+            background: #0077b5;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .btn-continue:hover {
+            background: #005885;
+        }
+
+        /* Form Card (MeetAlfred style) */
+        .form-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        /* Checkbox styling */
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #0077b5;
+        }
+
+        /* Select multiple styling */
+        select[multiple] {
+            min-height: 120px;
+            padding: 8px;
+        }
+
+        select[multiple] option {
+            padding: 6px 8px;
+            cursor: pointer;
+        }
+
+        select[multiple] option:hover {
+            background: #f0f7ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">LinkedIn Audience Builder</div>
+        <nav class="nav">
+            <a href="/ui">Dashboard</a>
+            <a href="/ui/linkedin">LinkedIn</a>
+            <a href="/ui/linkedin-audience">Audience</a>
+        </nav>
+        <div class="header-actions">
+            <button class="btn-primary" onclick="checkAuth()">Connect LinkedIn</button>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-steps">
+            <div class="step active">1 Choose audience</div>
+            <div class="step inactive">2 Set Sequence</div>
+            <div class="step inactive">3 Review And Publish</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">Define your audience</h1>
+        <p class="page-subtitle">Select a method to build your target audience for your campaign</p>
+
+        <div class="audience-grid">
+            <!-- LinkedIn Search -->
+            <div class="audience-card" onclick="openModal('linkedinSearch')">
+                <div class="card-icon">🔍</div>
+                <div class="card-content">
+                    <div class="card-title">LinkedIn Search</div>
+                    <div class="card-description">Find Your Ideal Leads with our built-in LinkedIn search.</div>
+                </div>
+                <div class="card-arrow">→</div>
+            </div>
+
+            <!-- CSV Upload -->
+            <div class="audience-card" onclick="openModal('csvUpload')">
+                <div class="card-icon">📄</div>
+                <div class="card-content">
+                    <div class="card-title">CSV Upload</div>
+                    <div class="card-description">Import leads from a CSV file with a single upload.</div>
+                </div>
+                <div class="card-arrow">→</div>
+            </div>
+
+            <!-- 1st Degree Connections -->
+            <div class="audience-card" onclick="openModal('firstDegree')">
+                <div class="card-icon">👥</div>
+                <div class="card-content">
+                    <div class="card-title">1st Degree Connections</div>
+                    <div class="card-description">Target your LinkedIn Connections to strengthen existing relationships.</div>
+                </div>
+                <div class="card-arrow">→</div>
+            </div>
+
+            <!-- Posts -->
+            <div class="audience-card" onclick="openModal('posts')">
+                <div class="card-icon">📝</div>
+                <div class="card-content">
+                    <div class="card-title">Posts</div>
+                    <div class="card-description">Generate Leads instantly from any LinkedIn Post with just a URL.</div>
+                </div>
+                <div class="card-arrow">→</div>
+            </div>
+
+            <!-- LinkedIn URL -->
+            <div class="audience-card" onclick="openModal('linkedinUrl')">
+                <div class="card-icon">🔗</div>
+                <div class="card-content">
+                    <div class="card-title">LinkedIn URL</div>
+                    <div class="card-description">Copy and paste your LinkedIn or Sales Navigator search URL to load up to 2,500 targeted leads in seconds.</div>
+                </div>
+                <div class="card-arrow">→</div>
+            </div>
+
+            <!-- Sales Navigator Searches -->
+            <div class="audience-card" onclick="openModal('salesNavigator')">
+                <div class="card-icon">🎯</div>
+                <div class="card-content">
+                    <div class="card-title">Sales Navigator Searches</div>
+                    <div class="card-description">Pull leads directly from your Sales Navigator Leads Lists and Saved Searches.</div>
+                </div>
+                <div class="card-arrow">→</div>
+            </div>
+
+            <!-- 3rd Party Integrations -->
+            <div class="audience-card" onclick="openModal('integrations')">
+                <div class="card-icon">🔌</div>
+                <div class="card-content">
+                    <div class="card-title">3rd Party Integrations</div>
+                    <div class="card-description">Use Zapier to automatically add leads from thousands of other tools.</div>
+                </div>
+                <div class="card-arrow">→</div>
+            </div>
+
+            <!-- Company page -->
+            <div class="audience-card" onclick="openModal('companyPage')">
+                <div class="card-icon">🏢</div>
+                <div class="card-content">
+                    <div class="card-title">Company page</div>
+                    <div class="card-description">Use a LinkedIn company page URL to target employees from specific organizations.</div>
+                </div>
+                <div class="card-arrow">→</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalHeader">
+                <h2 class="modal-title" id="modalTitle">Select Audience Source</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body-wrapper" id="modalBody">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let linkedinUserId = null;
+
+        // Check authentication on load
+        window.onload = function() {
+            checkAuth();
+        };
+
+        async function checkAuth() {
+            // Check if user is authenticated
+            const storedUserId = localStorage.getItem('linkedinUserId');
+            if (storedUserId) {
+                linkedinUserId = storedUserId;
+                document.querySelector('.btn-primary').textContent = 'Connected';
+                return;
+            }
+            
+            // Redirect to LinkedIn auth if not connected
+            window.location.href = '/ui/linkedin';
+        }
+
+        function openModal(type) {
+            if (!linkedinUserId) {
+                alert('Please connect your LinkedIn account first');
+                window.location.href = '/ui/linkedin';
+                return;
+            }
+
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modalBody');
+            const modalTitle = document.getElementById('modalTitle');
+
+            const forms = {
+                linkedinSearch: {
+                    title: '',
+                    html: `
+                        <div class="modal-linkedin-header">
+                            <div class="modal-linkedin-icon">in</div>
+                            <h2 style="margin: 0; font-size: 20px; font-weight: 600;">LinkedIn Search</h2>
+                        </div>
+                        <div class="form-card">
+                        <form onsubmit="handleLinkedInSearch(event); return false;" id="linkedinSearchForm">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Who would you like to find? (eg. Job title, company name, etc.)
+                                    <span style="color: #666; font-weight: normal; margin-left: 4px; cursor: help;" title="Enter keywords to search for people">ℹ️</span>
+                                </label>
+                                <input type="text" class="form-input" name="keywords" 
+                                    placeholder="eg. project manager OR manager OR senior project manager" required>
+                                <a href="#" onclick="event.preventDefault(); alert('Preview feature coming soon!');" 
+                                    style="color: #0077b5; text-decoration: none; font-size: 14px; margin-top: 4px; display: inline-block;">
+                                    Preview sample results ↗
+                                </a>
+                            </div>
+
+                            <!-- Connections Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('connections')">
+                                    <span class="filter-title">Connections</span>
+                                    <span class="filter-arrow" id="connections-arrow">▼</span>
+                                </div>
+                                <div class="filter-content" id="connections-content">
+                                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <input type="checkbox" name="connection1st" value="1st">
+                                        <span>1st degree</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <input type="checkbox" name="connection2nd" value="2nd">
+                                        <span>2nd degree</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="checkbox" name="connection3rd" value="3rd">
+                                        <span>3rd degree</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Industries Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('industries')">
+                                    <span class="filter-title">Industries</span>
+                                    <span class="filter-arrow" id="industries-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="industries-content" style="display: none;">
+                                    <input type="text" class="form-input" id="industrySearchInput" 
+                                        placeholder="Search industry" 
+                                        onkeyup="filterIndustries(this.value)"
+                                        style="margin-bottom: 8px;">
+                                    <div id="industry-list" style="max-height: 200px; overflow-y: auto; margin-top: 8px;">
+                                        <!-- Industries will be populated here -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Keywords Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('keywords')">
+                                    <span class="filter-title">Keywords</span>
+                                    <span class="filter-arrow" id="keywords-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="keywords-content" style="display: none;">
+                                    <input type="text" class="form-input" name="extraKeywords" placeholder="Additional keywords">
+                                </div>
+                            </div>
+
+                            <!-- Current Companies Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('currentCompanies')">
+                                    <span class="filter-title">Current companies</span>
+                                    <span class="filter-arrow" id="currentCompanies-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="currentCompanies-content" style="display: none;">
+                                    <input type="text" class="form-input" name="currentCompanies" placeholder="e.g., Microsoft OR Google">
+                                    <small style="color: #666; margin-top: 4px; display: block;">Separate multiple companies with OR</small>
+                                </div>
+                            </div>
+
+                            <!-- Past Companies Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('pastCompanies')">
+                                    <span class="filter-title">Past companies</span>
+                                    <span class="filter-arrow" id="pastCompanies-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="pastCompanies-content" style="display: none;">
+                                    <input type="text" class="form-input" name="pastCompanies" placeholder="e.g., Microsoft OR Google">
+                                    <small style="color: #666; margin-top: 4px; display: block;">Separate multiple companies with OR</small>
+                                </div>
+                            </div>
+
+                            <!-- Profile Languages Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('profileLanguages')">
+                                    <span class="filter-title">Profile languages</span>
+                                    <span class="filter-arrow" id="profileLanguages-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="profileLanguages-content" style="display: none;">
+                                    <select class="form-input" name="profileLanguages" multiple style="min-height: 100px;">
+                                        <option value="en">English</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="fr">French</option>
+                                        <option value="de">German</option>
+                                        <option value="zh">Chinese</option>
+                                        <option value="ja">Japanese</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Schools Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('schools')">
+                                    <span class="filter-title">Schools</span>
+                                    <span class="filter-arrow" id="schools-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="schools-content" style="display: none;">
+                                    <input type="text" class="form-input" name="schools" placeholder="e.g., Stanford University OR MIT">
+                                    <small style="color: #666; margin-top: 4px; display: block;">Separate multiple schools with OR</small>
+                                </div>
+                            </div>
+
+                            <!-- Locations Filter -->
+                            <div class="filter-section">
+                                <div class="filter-header" onclick="toggleFilter('locations')">
+                                    <span class="filter-title">Locations</span>
+                                    <span class="filter-arrow" id="locations-arrow">▶</span>
+                                </div>
+                                <div class="filter-content" id="locations-content" style="display: none;">
+                                    <input type="text" class="form-input" name="locations" placeholder="e.g., San Francisco OR New York">
+                                    <small style="color: #666; margin-top: 4px; display: block;">Separate multiple locations with OR</small>
+                                </div>
+                            </div>
+
+                            <!-- Maximum Leads Slider -->
+                            <div class="form-group" style="margin-top: 24px;">
+                                <label class="form-label">Maximum amount of leads:</label>
+                                <input type="text" class="form-input" id="maxLeadsDisplay" value="1000 contacts" readonly style="margin-bottom: 8px;">
+                                <input type="range" class="slider" id="maxLeadsSlider" name="limit" 
+                                    min="1" max="1000" value="1000" step="1" 
+                                    oninput="updateMaxLeads(this.value)">
+                                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-top: 4px;">
+                                    <span>1</span>
+                                    <span>500</span>
+                                    <span>1,000</span>
+                                </div>
+                            </div>
+
+                            <!-- More Options -->
+                            <div class="form-group" style="margin-top: 24px;">
+                                <label class="form-label" style="margin-bottom: 12px;">More options:</label>
+                                <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                    <input type="checkbox" name="excludeNoPhoto" class="toggle-switch">
+                                    <span>Exclude profiles without photos.</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                    <input type="checkbox" name="excludeFirstDegree" class="toggle-switch">
+                                    <span>Exclude 1st degree connections.</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                    <input type="checkbox" name="premiumOnly" class="toggle-switch">
+                                    <span>Premium users only.</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" name="includeOtherCampaigns" class="toggle-switch">
+                                    <span>Include leads from other campaigns.</span>
+                                </label>
+                            </div>
+
+                        </form>
+                        </div>
+                        <div class="continue-button-container">
+                            <button type="button" onclick="document.getElementById('linkedinSearchForm').requestSubmit()" class="btn-continue">Continue</button>
+                        </div>
+                    `
+                },
+                csvUpload: {
+                    title: 'CSV Upload',
+                    html: `
+                        <form onsubmit="handleCsvUpload(event)">
+                            <div class="form-group">
+                                <label class="form-label">CSV File *</label>
+                                <input type="file" class="form-input" name="csvFile" accept=".csv" required>
+                                <small style="color: #666; margin-top: 4px; display: block;">Upload a CSV file with columns: firstName, lastName, email, company, jobTitle, etc.</small>
+                            </div>
+                            <button type="submit" class="btn-submit">Upload and Parse</button>
+                        </form>
+                    `
+                },
+                firstDegree: {
+                    title: '1st Degree Connections',
+                    html: `
+                        <form onsubmit="handleFirstDegree(event)">
+                            <div class="form-group">
+                                <label class="form-label">Filter by Keywords (optional)</label>
+                                <input type="text" class="form-input" name="keywords" placeholder="e.g., engineer">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Limit Results</label>
+                                <input type="number" class="form-input" name="limit" value="500" min="1" max="500">
+                            </div>
+                            <button type="submit" class="btn-submit">Get Connections</button>
+                        </form>
+                    `
+                },
+                posts: {
+                    title: 'Extract Leads from Post',
+                    html: `
+                        <form onsubmit="handlePosts(event)">
+                            <div class="form-group">
+                                <label class="form-label">LinkedIn Post URL *</label>
+                                <input type="url" class="form-input" name="postUrl" placeholder="https://www.linkedin.com/posts/..." required>
+                            </div>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" name="allEngagers" checked>
+                                    Extract all engagers (likes + comments)
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" name="likesOnly">
+                                    Only people who liked
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" name="commentsOnly">
+                                    Only people who commented
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Limit Results</label>
+                                <input type="number" class="form-input" name="limit" value="500" min="1" max="500">
+                            </div>
+                            <button type="submit" class="btn-submit">Extract Leads</button>
+                        </form>
+                    `
+                },
+                linkedinUrl: {
+                    title: 'Parse LinkedIn URL',
+                    html: `
+                        <form onsubmit="handleLinkedInUrl(event)">
+                            <div class="form-group">
+                                <label class="form-label">LinkedIn Search URL or Sales Navigator URL *</label>
+                                <input type="url" class="form-input" name="searchUrl" placeholder="https://www.linkedin.com/search/results/..." required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Limit Results</label>
+                                <input type="number" class="form-input" name="limit" value="2500" min="1" max="2500">
+                            </div>
+                            <button type="submit" class="btn-submit">Parse and Load Leads</button>
+                        </form>
+                    `
+                },
+                salesNavigator: {
+                    title: 'Sales Navigator',
+                    html: `
+                        <form onsubmit="handleSalesNavigator(event)">
+                            <div class="form-group">
+                                <label class="form-label">List ID or Saved Search ID *</label>
+                                <input type="text" class="form-input" name="listId" placeholder="Enter Lead List ID or Saved Search ID" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Type</label>
+                                <select class="form-input" name="type">
+                                    <option value="leads">Lead List</option>
+                                    <option value="savedSearch">Saved Search</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Limit Results</label>
+                                <input type="number" class="form-input" name="limit" value="2500" min="1" max="2500">
+                            </div>
+                            <button type="submit" class="btn-submit">Get Leads</button>
+                        </form>
+                    `
+                },
+                companyPage: {
+                    title: 'Company Page',
+                    html: `
+                        <form onsubmit="handleCompanyPage(event)">
+                            <div class="form-group">
+                                <label class="form-label">LinkedIn Company Page URL *</label>
+                                <input type="url" class="form-input" name="companyUrl" placeholder="https://www.linkedin.com/company/..." required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Filter by Job Title (optional)</label>
+                                <input type="text" class="form-input" name="jobTitle" placeholder="e.g., Software Engineer">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Filter by Department (optional)</label>
+                                <input type="text" class="form-input" name="department" placeholder="e.g., Engineering">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Limit Results</label>
+                                <input type="number" class="form-input" name="limit" value="1000" min="1" max="1000">
+                            </div>
+                            <button type="submit" class="btn-submit">Get Employees</button>
+                        </form>
+                    `
+                },
+                integrations: {
+                    title: '3rd Party Integrations',
+                    html: `
+                        <div style="text-align: center; padding: 40px 0;">
+                            <h3 style="margin-bottom: 16px;">Zapier Integration</h3>
+                            <p style="color: #666; margin-bottom: 24px;">Connect Zapier to automatically sync leads from other tools.</p>
+                            <a href="https://zapier.com" target="_blank" class="btn-submit" style="text-decoration: none; display: inline-block;">Set up Zapier Integration</a>
+                        </div>
+                    `
+                }
+            };
+
+            const modalHeader = document.getElementById('modalHeader');
+            if (forms[type].title) {
+                modalTitle.textContent = forms[type].title;
+                if (modalHeader) modalHeader.style.display = 'flex';
+            } else {
+                modalTitle.textContent = '';
+                if (modalHeader) modalHeader.style.display = 'none';
+            }
+            modalBody.innerHTML = forms[type].html + '<div class="loading" id="loading">Loading...</div><div class="results" id="results"></div>';
+            modal.classList.add('active');
+            
+            // Populate industries if it's LinkedIn Search
+            if (type === 'linkedinSearch') {
+                setTimeout(() => populateIndustries(), 100);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function toggleFilter(filterId) {
+            const content = document.getElementById(`${filterId}-content`);
+            const arrow = document.getElementById(`${filterId}-arrow`);
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                arrow.textContent = '▼';
+            } else {
+                content.style.display = 'none';
+                arrow.textContent = '▶';
+            }
+        }
+
+        function updateMaxLeads(value) {
+            const display = document.getElementById('maxLeadsDisplay');
+            display.value = `${value} contact${value !== '1' ? 's' : ''}`;
+        }
+
+        async function handleLinkedInSearch(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            // Collect connection filters
+            const connections = [];
+            if (formData.get('connection1st')) connections.push('1st');
+            if (formData.get('connection2nd')) connections.push('2nd');
+            if (formData.get('connection3rd')) connections.push('3rd');
+
+            // Collect current companies
+            const currentCompanies = formData.get('currentCompanies');
+            const currentCompaniesList = currentCompanies ? currentCompanies.split(' OR ').map(c => c.trim()) : undefined;
+
+            // Collect past companies
+            const pastCompanies = formData.get('pastCompanies');
+            const pastCompaniesList = pastCompanies ? pastCompanies.split(' OR ').map(c => c.trim()) : undefined;
+
+            // Collect locations
+            const locations = formData.get('locations');
+            const locationsList = locations ? locations.split(' OR ').map(l => l.trim()) : undefined;
+
+            // Collect schools
+            const schools = formData.get('schools');
+            const schoolsList = schools ? schools.split(' OR ').map(s => s.trim()) : undefined;
+
+            // Collect profile languages
+            const profileLanguages = formData.getAll('profileLanguages');
+
+            // Collect industries
+            const industries = formData.getAll('industries');
+            const industryValue = industries.length > 0 ? industries.join(' OR ') : formData.get('industrySearch') || undefined;
+
+            const data = {
+                linkedinUserId,
+                keywords: formData.get('keywords'),
+                jobTitle: formData.get('jobTitle') || undefined,
+                company: formData.get('company') || undefined,
+                location: formData.get('location') || undefined,
+                industry: industryValue,
+                connections: connections.length > 0 ? connections : undefined,
+                currentCompanies: currentCompaniesList,
+                pastCompanies: pastCompaniesList,
+                locations: locationsList,
+                schools: schoolsList,
+                profileLanguages: profileLanguages.length > 0 ? profileLanguages : undefined,
+                excludeNoPhoto: formData.get('excludeNoPhoto') === 'on',
+                excludeFirstDegree: formData.get('excludeFirstDegree') === 'on',
+                premiumOnly: formData.get('premiumOnly') === 'on',
+                limit: parseInt(formData.get('limit')) || 1000,
+            };
+
+            console.log('[UI] LinkedIn Search Data:', data);
+
+            await callAPI('/linkedin/audience/linkedin-search', data);
+        }
+
+        async function handleCsvUpload(e) {
+            e.preventDefault();
+            const fileInput = e.target.querySelector('input[type="file"]');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a CSV file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(event) {
+                const csvData = event.target.result;
+                const data = {
+                    linkedinUserId,
+                    csvData,
+                };
+
+                await callAPI('/linkedin/audience/csv-upload', data);
+            };
+            reader.readAsText(file);
+        }
+
+        async function handleFirstDegree(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = {
+                linkedinUserId,
+                keywords: formData.get('keywords') || undefined,
+                limit: parseInt(formData.get('limit')) || 500,
+            };
+
+            await callAPI('/linkedin/audience/first-degree', data);
+        }
+
+        async function handlePosts(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = {
+                linkedinUserId,
+                postUrl: formData.get('postUrl'),
+                allEngagers: formData.get('allEngagers') === 'on',
+                likesOnly: formData.get('likesOnly') === 'on',
+                commentsOnly: formData.get('commentsOnly') === 'on',
+                limit: parseInt(formData.get('limit')) || 500,
+            };
+
+            await callAPI('/linkedin/audience/posts', data);
+        }
+
+        async function handleLinkedInUrl(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = {
+                linkedinUserId,
+                searchUrl: formData.get('searchUrl'),
+                limit: parseInt(formData.get('limit')) || 2500,
+            };
+
+            await callAPI('/linkedin/audience/linkedin-url', data);
+        }
+
+        async function handleSalesNavigator(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = {
+                linkedinUserId,
+                listId: formData.get('listId'),
+                type: formData.get('type') || 'leads',
+                limit: parseInt(formData.get('limit')) || 2500,
+            };
+
+            await callAPI('/linkedin/audience/sales-navigator', data);
+        }
+
+        async function handleCompanyPage(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = {
+                linkedinUserId,
+                companyUrl: formData.get('companyUrl'),
+                jobTitle: formData.get('jobTitle') || undefined,
+                department: formData.get('department') || undefined,
+                limit: parseInt(formData.get('limit')) || 1000,
+            };
+
+            await callAPI('/linkedin/audience/company-page', data);
+        }
+
+        async function callAPI(endpoint, data) {
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            
+            loading.classList.add('active');
+            results.classList.remove('active');
+            results.innerHTML = '';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                });
+
+                const result = await response.json();
+                loading.classList.remove('active');
+
+                if (result.success) {
+                    displayResults(result.data);
+                } else {
+                    results.innerHTML = `<div class="error">Error: ${result.message || 'Unknown error'}</div>`;
+                    results.classList.add('active');
+                }
+            } catch (error) {
+                loading.classList.remove('active');
+                results.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+                results.classList.add('active');
+            }
+        }
+
+        function displayResults(data) {
+            const results = document.getElementById('results');
+            const leads = data.leads || [];
+            
+            let html = `
+                <div class="result-summary">
+                    <h3>✅ Success! Found ${data.total || leads.length} leads</h3>
+                    <p>Showing ${leads.length} leads</p>
+                </div>
+                <div class="leads-list">
+            `;
+
+            leads.forEach(lead => {
+                html += `
+                    <div class="lead-item">
+                        <div class="lead-info">
+                            <div class="lead-name">${lead.fullName || `${lead.firstName || ''} ${lead.lastName || ''}`.trim() || 'Unknown'}</div>
+                            <div class="lead-details">
+                                ${lead.headline || ''} ${lead.company ? `at ${lead.company}` : ''} ${lead.location ? `• ${lead.location}` : ''}
+                            </div>
+                        </div>
+                        <a href="${lead.profileUrl || '#'}" target="_blank" style="color: #0077b5; text-decoration: none;">View →</a>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            results.innerHTML = html;
+            results.classList.add('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Populate industries list
+        const allIndustries = [
+            'Technology', 'Software', 'Internet', 'Computer Software', 'Information Technology & Services',
+            'Financial Services', 'Banking', 'Insurance', 'Investment Banking', 'Venture Capital',
+            'Healthcare', 'Hospital & Health Care', 'Medical Practice', 'Pharmaceuticals', 'Biotechnology',
+            'Education', 'Higher Education', 'E-Learning', 'Primary/Secondary Education',
+            'Consulting', 'Management Consulting', 'Business Consulting', 'IT Services',
+            'Manufacturing', 'Automotive', 'Industrial Automation', 'Mechanical or Industrial Engineering',
+            'Retail', 'Consumer Goods', 'Fashion & Apparel', 'Food & Beverages',
+            'Real Estate', 'Construction', 'Architecture & Planning', 'Civil Engineering',
+            'Media Production', 'Marketing & Advertising', 'Public Relations', 'Publishing',
+            'Telecommunications', 'Wireless', 'Telecommunications Equipment',
+            'Energy', 'Oil & Energy', 'Renewables & Environment', 'Utilities',
+            'Transportation', 'Logistics & Supply Chain', 'Airlines/Aviation', 'Maritime',
+            'Legal', 'Law Practice', 'Legal Services',
+            'Accounting', 'Accounting Services', 'Audit Services',
+            'Non-Profit', 'Non-Profit Organization Management', 'Fund-Raising',
+            'Government', 'Government Administration', 'Public Policy',
+            'Entertainment', 'Music', 'Motion Pictures & Film',
+            'Sports', 'Recreational Facilities & Services',
+            'Hospitality', 'Hotels', 'Restaurants',
+            'Agriculture', 'Farming', 'Food Production',
+            'Mining & Metals', 'Chemicals', 'Aerospace', 'Defense & Space'
+        ];
+
+        function populateIndustries() {
+            const industryList = document.getElementById('industry-list');
+            if (industryList) {
+                industryList.innerHTML = allIndustries.map(industry => `
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer;">
+                        <input type="checkbox" name="industries" value="${industry}" style="cursor: pointer;">
+                        <span>${industry}</span>
+                    </label>
+                `).join('');
+            }
+        }
+
+        function filterIndustries(searchTerm) {
+            const industryList = document.getElementById('industry-list');
+            if (!industryList) return;
+            
+            const filtered = allIndustries.filter(industry => 
+                industry.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            industryList.innerHTML = filtered.map(industry => `
+                <label style="display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer;">
+                    <input type="checkbox" name="industries" value="${industry}" style="cursor: pointer;">
+                    <span>${industry}</span>
+                </label>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
+
